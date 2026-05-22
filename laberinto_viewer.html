@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 Laberinto Cognitivo - Valeria Isabel Lema Yépez</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Fondo animado con partículas */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(102, 126, 234, 0.5);
+            border-radius: 50%;
+            animation: float 20s infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(100px); opacity: 0; }
+        }
+        
+        .main-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1200px;
+        }
+        
+        .container {
+            background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(248,249,255,0.98) 100%);
+            border-radius: 30px;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.3), 0 0 100px rgba(102, 126, 234, 0.2);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(102, 126, 234, 0.2);
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            color: white;
+            padding: 50px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500"><defs><linearGradient id="cityGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:rgba(102,126,234,0.1)"/><stop offset="100%" style="stop-color:rgba(102,126,234,0.3)"/></linearGradient></defs><rect width="1200" height="500" fill="url(%23cityGrad)"/><g id="city"><polygon points="100,300 120,200 140,300" fill="rgba(255,255,255,0.15)"/><rect x="110" y="210" width="8" height="25" fill="rgba(255,255,255,0.25)"/><rect x="120" y="215" width="8" height="20" fill="rgba(255,255,255,0.25)"/><polygon points="180,350 210,150 240,350" fill="rgba(255,255,255,0.15)"/><rect x="195" y="160" width="10" height="30" fill="rgba(255,255,255,0.25)"/><rect x="210" y="170" width="10" height="25" fill="rgba(255,255,255,0.25)"/><polygon points="280,320 310,100 340,320" fill="rgba(255,255,255,0.15)"/><rect x="295" y="120" width="10" height="40" fill="rgba(255,255,255,0.25)"/><polygon points="380,340 410,180 440,340" fill="rgba(255,255,255,0.15)"/><rect x="395" y="200" width="10" height="35" fill="rgba(255,255,255,0.25)"/><polygon points="480,330 510,120 540,330" fill="rgba(255,255,255,0.15)"/><rect x="495" y="140" width="10" height="38" fill="rgba(255,255,255,0.25)"/><polygon points="580,310 620,90 660,310" fill="rgba(255,255,255,0.15)"/><rect x="600" y="110" width="12" height="42" fill="rgba(255,255,255,0.25)"/><polygon points="700,350 740,150 780,350" fill="rgba(255,255,255,0.15)"/><rect x="720" y="170" width="10" height="35" fill="rgba(255,255,255,0.25)"/><polygon points="820,330 850,180 880,330" fill="rgba(255,255,255,0.15)"/><rect x="835" y="200" width="10" height="30" fill="rgba(255,255,255,0.25)"/><polygon points="950,340 980,160 1010,340" fill="rgba(255,255,255,0.15)"/><rect x="965" y="180" width="10" height="32" fill="rgba(255,255,255,0.25)"/><circle cx="150" cy="80" r="3" fill="rgba(255,255,255,0.4)"/><circle cx="320" cy="60" r="3" fill="rgba(255,255,255,0.4)"/><circle cx="520" cy="70" r="3" fill="rgba(255,255,255,0.4)"/><circle cx="750" cy="50" r="3" fill="rgba(255,255,255,0.4)"/><circle cx="950" cy="75" r="3" fill="rgba(255,255,255,0.4)"/></g></svg>');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.6;
+            animation: slideCity 30s linear infinite;
+        }
+        
+        @keyframes slideCity {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(100px); }
+        }
+        
+        .header::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: floatOrb 8s ease-in-out infinite;
+        }
+        
+        @keyframes floatOrb {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(30px); }
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .author-badge {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.5);
+            padding: 15px 30px;
+            border-radius: 50px;
+            display: inline-block;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+            font-weight: 700;
+            backdrop-filter: blur(10px);
+            animation: slideDownBadge 1.5s ease-out;
+        }
+        
+        @keyframes slideDownBadge {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .futuristic-title {
+            font-size: 3.5em;
+            font-weight: 900;
+            margin-bottom: 15px;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: slideDownTitle 1s ease-out;
+            letter-spacing: 2px;
+        }
+        
+        @keyframes slideDownTitle {
+            from { opacity: 0; transform: translateY(-40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .subtitle {
+            font-size: 1.4em;
+            opacity: 0.98;
+            margin: 15px 0;
+            animation: slideDownSubtitle 1.2s ease-out;
+        }
+        
+        @keyframes slideDownSubtitle {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .city-description {
+            font-size: 1.1em;
+            max-width: 600px;
+            margin: 25px auto;
+            line-height: 1.8;
+            background: rgba(255,255,255,0.1);
+            padding: 20px 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            animation: fadeInText 1.4s ease-out;
+        }
+        
+        @keyframes fadeInText {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .visual-art {
+            font-size: 1.2em;
+            margin: 25px 0;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 20px 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            animation: slideUpBtn 1.6s ease-out;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+        
+        @keyframes slideUpBtn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .content-section {
+            padding: 60px 40px;
+            text-align: center;
+        }
+        
+        .content-section h2 {
+            font-size: 2em;
+            color: #302b63;
+            margin-bottom: 20px;
+        }
+        
+        .content-section p {
+            font-size: 1.1em;
+            color: #555;
+            line-height: 1.8;
+            max-width: 700px;
+            margin: 0 auto 20px;
+        }
+        
+        .quiz-screen, .results-screen {
+            display: none;
+        }
+        
+        .quiz-screen.active, .results-screen.active {
+            display: block;
+        }
+        
+        .quiz-content {
+            padding: 40px;
+        }
+        
+        .progress-container {
+            margin-bottom: 30px;
+        }
+        
+        .progress-label {
+            font-size: 0.95em;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+        
+        .progress-text {
+            font-size: 0.85em;
+            color: #999;
+            margin-top: 5px;
+            text-align: right;
+        }
+        
+        .challenge-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .challenge-title {
+            font-size: 1.5em;
+            color: #302b63;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        
+        .challenge-icon {
+            font-size: 1.3em;
+            margin-right: 10px;
+        }
+        
+        .challenge-text {
+            font-size: 1.05em;
+            color: #555;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .visual-display {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+        }
+        
+        .hint-section {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            color: #856404;
+            font-size: 0.95em;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .option-button {
+            padding: 15px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+        
+        .option-button:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .option-button.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+        
+        .option-button.correct {
+            border-color: #28a745;
+            background: #28a745;
+            color: white;
+        }
+        
+        .option-button.incorrect {
+            border-color: #dc3545;
+            background: #dc3545;
+            color: white;
+        }
+        
+        .feedback {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+            font-size: 0.95em;
+            font-weight: 600;
+        }
+        
+        .feedback.show {
+            display: block;
+        }
+        
+        .feedback.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .feedback.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .button-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .btn-secondary:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        .results-content {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .score-display {
+            font-size: 4em;
+            font-weight: 900;
+            color: #667eea;
+            margin: 20px 0;
+        }
+        
+        .accuracy-display {
+            font-size: 1.8em;
+            color: #764ba2;
+            margin: 20px 0;
+        }
+        
+        .time-display {
+            font-size: 1.2em;
+            color: #999;
+            margin: 15px 0;
+        }
+        
+        .level-display {
+            font-size: 1.5em;
+            margin: 20px 0;
+        }
+        
+        .verdict-text {
+            font-size: 1.3em;
+            color: #333;
+            margin: 30px 0;
+            font-style: italic;
+        }
+        
+        .restart-button {
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particlesContainer"></div>
+    
+    <div class="main-wrapper">
+        <div class="container">
+            <div class="header" id="headerScreen">
+                <div class="header-content">
+                    <div class="author-badge">🎯 CREADO POR VALERIA ISABEL LEMA YÉPEZ</div>
+                    <div class="futuristic-title">🧠 LABERINTO COGNITIVO</div>
+                    <div class="subtitle">DESAFÍO DE INTELIGENCIA FUTURISTA</div>
+                    <div class="city-description">
+                        Demuestra tu capacidad cognitiva superando 8 desafíos progresivos que pondrán a prueba tu lógica, 
+                        intuición y pensamiento analítico. ¿Tienes lo que se necesita para escapar del laberinto?
+                    </div>
+                    <div class="visual-art">🚀 💡 🎯 ✨ 🧩</div>
+                    <button class="btn btn-primary" onclick="startQuiz()">INICIAR DESAFÍO →</button>
+                </div>
+            </div>
+            
+            <div class="quiz-screen" id="quizScreen">
+                <div class="quiz-content">
+                    <div id="questionContent"></div>
+                </div>
+            </div>
+            
+            <div class="results-screen" id="resultsScreen">
+                <div class="results-content">
+                    <h2>🏁 RESULTADOS FINALES</h2>
+                    <div class="score-display" id="scoreDisplay">0/8</div>
+                    <div class="accuracy-display">Precisión: <span id="accuracyDisplay">0%</span></div>
+                    <div class="time-display">Tiempo: <span id="timeDisplay">0s</span></div>
+                    <div class="level-display" id="levelDisplay">⭐</div>
+                    <div class="verdict-text" id="verdictText">Resultado</div>
+                    <button class="btn btn-primary restart-button" onclick="restartQuiz()">REINTENTAR DESAFÍO</button>
+                    <button class="btn btn-secondary restart-button" onclick="downloadResults()">📥 DESCARGAR RESULTADOS</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Crear partículas animadas
+        function createParticles() {
+            const container = document.getElementById('particlesContainer');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                container.appendChild(particle);
+            }
+        }
+        
+        createParticles();
+        
+        let currentQuestion = 0;
+        let scores = {};
+        let startTime = 0;
+        
+        const questions = [
+            {
+                icon: '🧩',
+                title: 'Secuencias Numéricas',
+                description: '¿Cuál es el siguiente número en la secuencia?',
+                visual: '2, 6, 12, 20, 30, ?',
+                hint: 'Observa la diferencia entre números consecutivos',
+                options: [
+                    { text: '40', value: 'a' },
+                    { text: '42', value: 'b' },
+                    { text: '44', value: 'c' },
+                    { text: '46', value: 'd' }
+                ],
+                correct: 'b'
+            },
+            {
+                icon: '🎨',
+                title: 'Razonamiento Visual',
+                description: 'Completa el patrón de colores:',
+                visual: '🔵 🔴 🟡 🔵 🔴 ?',
+                hint: 'El patrón se repite cada 3 elementos',
+                options: [
+                    { text: '🔵', value: 'a' },
+                    { text: '🟡', value: 'b' },
+                    { text: '🟢', value: 'c' },
+                    { text: '⚫', value: 'd' }
+                ],
+                correct: 'b'
+            },
+            {
+                icon: '⚙️',
+                title: 'Lógica Mecánica',
+                description: 'Si A=3, B=5, C=7, ¿Cuánto es A+B+C?',
+                visual: '3 + 5 + 7 = ?',
+                hint: 'Suma simple de los valores asignados',
+                options: [
+                    { text: '12', value: 'a' },
+                    { text: '15', value: 'b' },
+                    { text: '18', value: 'c' },
+                    { text: '21', value: 'd' }
+                ],
+                correct: 'c'
+            },
+            {
+                icon: '📊',
+                title: 'Análisis de Datos',
+                description: 'Si el 25% de X es 10, ¿Cuánto es X?',
+                visual: '0.25X = 10',
+                hint: 'Despeja X dividiendo ambos lados entre 0.25',
+                options: [
+                    { text: '30', value: 'a' },
+                    { text: '40', value: 'b' },
+                    { text: '50', value: 'c' },
+                    { text: '60', value: 'd' }
+                ],
+                correct: 'b'
+            },
+            {
+                icon: '🧲',
+                title: 'Patrones Abstractos',
+                description: '¿Qué imagen continúa el patrón?',
+                visual: '△ ▽ △ ▽ △ ?',
+                hint: 'Los triángulos alternan orientación',
+                options: [
+                    { text: '△', value: 'a' },
+                    { text: '▽', value: 'b' },
+                    { text: '□', value: 'c' },
+                    { text: '○', value: 'd' }
+                ],
+                correct: 'b'
+            },
+            {
+                icon: '💭',
+                title: 'Dilema Ético',
+                description: 'En un dilema ético, ¿qué factor es más importante?',
+                visual: 'Consecuencias vs. Principios Morales',
+                hint: 'Considera ambas perspectivas: utilitarismo vs. deontología',
+                options: [
+                    { text: 'Solo las consecuencias', value: 'a' },
+                    { text: 'Solo los principios', value: 'b' },
+                    { text: 'Ambas consideradas', value: 'c' },
+                    { text: 'La opinión pública', value: 'd' }
+                ],
+                correct: 'c'
+            },
+            {
+                icon: '🌊',
+                title: 'Pensamiento Sistémico',
+                description: '¿Cómo se relacionan los sistemas complejos?',
+                visual: 'Entrada → Proceso → Salida → Retroalimentación',
+                hint: 'Los sistemas tienen interdependencias',
+                options: [
+                    { text: 'Son independientes', value: 'a' },
+                    { text: 'Están interconectados', value: 'b' },
+                    { text: 'Solo se afectan linealmente', value: 'c' },
+                    { text: 'No tienen relación', value: 'd' }
+                ],
+                correct: 'b'
+            },
+            {
+                icon: '🎯',
+                title: 'Metacognición',
+                description: '¿Cuál es el proceso de reflexionar sobre tu propio pensamiento?',
+                visual: 'Pensar → Observar → Reflexionar → Mejorar',
+                hint: 'Considera cómo aprendes de tus propios procesos mentales',
+                options: [
+                    { text: 'Pensamiento automático', value: 'a' },
+                    { text: 'Autoconocimiento consciente', value: 'b' },
+                    { text: 'Intuición pura', value: 'c' },
+                    { text: 'Memória factual', value: 'd' }
+                ],
+                correct: 'b'
+            }
+        ];
+        
+        function startQuiz() {
+            currentQuestion = 0;
+            scores = {};
+            startTime = Date.now();
+            document.getElementById('headerScreen').classList.remove('active');
+            document.getElementById('quizScreen').classList.add('active');
+            showQuestion();
+        }
+        
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            const percentage = ((currentQuestion) / questions.length) * 100;
+            
+            let html = `
+                <div class="progress-container">
+                    <div class="progress-label">Desafío ${currentQuestion + 1} de 8</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${percentage}%"></div>
+                    </div>
+                    <div class="progress-text">${percentage.toFixed(0)}% Completado</div>
+                </div>
+                
+                <div class="challenge-box">
+                    <div class="challenge-title">
+                        <span class="challenge-icon">${q.icon}</span>
+                        ${q.title}
+                    </div>
+                    <p class="challenge-text">${q.description}</p>
+                    
+                    <div class="visual-display">${q.visual}</div>
+                    
+                    <div class="hint-section">
+                        <strong>💡 Consejo:</strong> ${q.hint}
+                    </div>
+                    
+                    <div class="options-container">
+                        ${q.options.map(opt => `
+                            <button class="option-button" onclick="selectAnswer('${opt.value}', this)">
+                                ${opt.text}
+                            </button>
+                        `).join('')}
+                    </div>
+                    
+                    <div id="feedback" class="feedback"></div>
+                    
+                    <div class="button-container">
+                        <button class="btn btn-secondary" onclick="previousQuestion()" 
+                            ${currentQuestion === 0 ? 'style="opacity:0.3;cursor:not-allowed"' : ''}>
+                            ← Anterior
+                        </button>
+                        <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>
+                            ${currentQuestion === 7 ? '🏁 Finalizar Desafío' : 'Siguiente →'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('questionContent').innerHTML = html;
+            window.scrollTo(0, 0);
+        }
+        
+        function selectAnswer(value, element) {
+            const q = questions[currentQuestion];
+            scores[currentQuestion] = value === q.correct ? 1 : 0;
+            
+            document.querySelectorAll('.option-button').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            element.classList.add('selected');
+            
+            setTimeout(() => {
+                const isCorrect = value === q.correct;
+                element.classList.remove('selected');
+                element.classList.add(isCorrect ? 'correct' : 'incorrect');
+                
+                const feedback = document.getElementById('feedback');
+                feedback.classList.add('show');
+                if (isCorrect) {
+                    feedback.classList.add('success');
+                    feedback.classList.remove('error');
+                    feedback.innerHTML = `<strong>✅ ¡CORRECTO!</strong> Tu análisis fue impecable.`;
+                } else {
+                    feedback.classList.add('error');
+                    feedback.classList.remove('success');
+                    const correctOption = q.options.find(o => o.value === q.correct);
+                    feedback.innerHTML = `<strong>❌ Incorrecto</strong> La respuesta era: ${correctOption.text}`;
+                }
+                
+                document.getElementById('nextBtn').disabled = false;
+            }, 300);
+        }
+        
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            } else {
+                endQuiz();
+            }
+        }
+        
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+            }
+        }
+        
+        function endQuiz() {
+            const totalScore = Object.values(scores).reduce((a, b) => a + b, 0);
+            const accuracy = (totalScore / 8) * 100;
+            const timeSeconds = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(timeSeconds / 60);
+            
+            let verdict = '';
+            let level = '';
+            
+            if (totalScore === 8) {
+                verdict = "🏆 ¡ERES UN GENIO COGNITIVO! Dominaste todos los desafíos. Tu mente es EXTRAORDINARIA.";
+                level = "⭐⭐⭐";
+            } else if (totalScore === 7) {
+                verdict = "🌟 ¡EXCELENTE! Solo fallaste uno. Demuestras inteligencia excepcional.";
+                level = "⭐⭐";
+            } else if (totalScore >= 5) {
+                verdict = "👍 ¡BUEN TRABAJO! Pasaste exitosamente. Sigue desafiando tu mente.";
+                level = "⭐";
+            } else {
+                verdict = "💪 ¡NO TE DESANIMES! Estos desafíos son extremadamente difíciles. Cada intento cuenta.";
+                level = "🚀";
+            }
+            
+            document.getElementById('scoreDisplay').textContent = `${totalScore}/8`;
+            document.getElementById('accuracyDisplay').textContent = `${accuracy.toFixed(0)}%`;
+            document.getElementById('timeDisplay').textContent = minutes > 0 ? `${minutes}m ${timeSeconds % 60}s` : `${timeSeconds}s`;
+            document.getElementById('levelDisplay').textContent = level;
+            document.getElementById('verdictText').textContent = verdict;
+            
+            document.getElementById('quizScreen').classList.remove('active');
+            document.getElementById('resultsScreen').classList.add('active');
+            
+            window.scrollTo(0, 0);
+        }
+        
+        function restartQuiz() {
+            document.getElementById('headerScreen').classList.add('active');
+            document.getElementById('resultsScreen').classList.remove('active');
+            window.scrollTo(0, 0);
+        }
+        
+        function downloadResults() {
+            const totalScore = Object.values(scores).reduce((a, b) => a + b, 0);
+            const accuracy = (totalScore / 8) * 100;
+            
+            let content = `╔════════════════════════════════════════════════════════╗
+║  REPORTE DE ESCAPE - LABERINTO COGNITIVO FUTURISTA   ║
+║   Diseñado por: Valeria Isabel Lema Yépez            ║
+╚════════════════════════════════════════════════════════╝
+
+RESULTADO FINAL:
+─────────────────────────────────────────────────────────
+Puntuación: ${totalScore}/8
+Precisión: ${accuracy.toFixed(0)}%
+Estado: LIBERTAD CONSEGUIDA ✓
+
+DESGLOSE POR DESAFÍO:
+─────────────────────────────────────────────────────────`;
+            
+            questions.forEach((q, idx) => {
+                const result = scores[idx] === 1 ? '✓ CORRECTO' : '✗ INCORRECTO';
+                content += `\n\nDesafío ${idx + 1}: ${q.title}
+${result}`;
+            });
+            
+            content += `
+
+─────────────────────────────────────────────────────────
+CONCLUSIÓN:
+Tu rendimiento demuestra capacidades cognitivas en:
+✓ Reconocimiento de patrones
+✓ Pensamiento lógico
+✓ Resolución de problemas complejos
+✓ Análisis ético y metacognitivo
+
+═══════════════════════════════════════════════════════════════
+Generado: ${new Date().toLocaleString('es-ES')}
+Laberinto Cognitivo - Creado por Valeria Isabel Lema Yépez`;
+            
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'laberinto-cognitivo-resultados-valeria.txt';
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            a.remove();
+        }
+    </script>
+</body>
+</html>
